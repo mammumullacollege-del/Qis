@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075c3b">
+<title>QIS Management</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--green:#075c3b;--green2:#0b7650;--gold:#c49a42;--bg:#f4f7f4;--ink:#17231c;--muted:#66756c;--line:#dce6df;--white:#fff;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Malayalam",sans-serif}
+header{background:var(--green);color:#fff;padding:16px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:20px}header small{display:block;color:#dcece2}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #1231}
+h2{font-size:19px;margin:0 0 14px;color:var(--green)}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 5px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8cf;border-radius:9px;background:#fff}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#e8f1eb;color:var(--green)}button.danger{background:#a52a22}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}.notice{padding:11px;border-radius:9px;background:#fff5d9;color:#694d0b;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--green);background:#f4f8f5}
+.table-wrap{overflow:auto}.stat{padding:14px;border:1px solid var(--line);border-radius:12px}.stat b{display:block;font-size:22px;color:var(--green);margin-top:4px}
+#message{margin:10px 0;font-weight:600}.good{color:var(--green)}.bad{color:var(--red)}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:600px){main{margin:14px auto}.panel{padding:14px}header strong{font-size:17px}table{min-width:620px}}
+</style>
+</head>
+<body>
+<header><div><strong>QIS Management</strong><small>Financial & Member Management</small></div><button id="logoutBtn" class="secondary hidden">Logout</button></header>
+<main>
+<div id="message" role="status"></div>
+<section id="setup" class="panel hidden">
+<h2>Supabase കണക്ഷൻ</h2>
+<p class="muted">Project URL, Publishable Key എന്നിവ ചേർത്ത് Save ചെയ്യുക. ഇവ ഈ ബ്രൗസറിലെ local storage-ൽ മാത്രം സൂക്ഷിക്കും.</p>
+<div class="grid"><div><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div></div>
+<div class="actions"><button id="saveConfig">Save & Continue</button></div>
+</section>
+<section id="login" class="panel hidden">
+<h2>Login</h2><div class="grid"><div><label>Email / Username</label><input id="email" type="email" autocomplete="username"></div><div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button id="loginBtn">Login</button></div>
+<p class="muted">അക്കൗണ്ടുകൾ Supabase Authentication-ൽ Admin സൃഷ്ടിക്കണം. Member login-ന് ഓരോ അംഗത്തിനും Auth account വേണം.</p>
+</section>
+<section id="app" class="hidden">
+<div class="grid">
+<div class="stat"><span class="muted">Login role</span><b id="roleText">—</b></div>
+<div class="stat"><span class="muted">Member UID</span><b id="uidText">—</b></div>
+</div>
+<div id="adminArea" class="panel hidden">
+<h2>Admin Dashboard</h2>
+<div class="actions"><button id="refreshMembers">Refresh Members</button><button class="secondary" id="showAddMember">Add Member</button></div>
+<div id="memberForm" class="hidden">
+<h3>പുതിയ അംഗം</h3>
+<div class="grid">
+<div><label>UID (ഉദാ: A001)</label><input id="mUid"></div>
+<div><label>Group</label><select id="mGroup"><option>A</option><option>B</option><option>C</option></select></div>
+<div><label>Full Name</label><input id="mName"></div>
+<div><label>Phone</label><input id="mPhone"></div>
+<div><label>Joining Date</label><input id="mJoin" type="date"></div>
+<div><label>Monthly Amount (₹)</label><input id="mRate" type="number" min="0" step="0.01"></div>
+</div>
+<div class="actions"><button id="createMember">Save Member Record</button><button class="secondary" id="cancelMember">Cancel</button></div>
+<p class="muted">ഇത് അംഗത്തിന്റെ database record മാത്രം സൃഷ്ടിക്കും. Login account സുരക്ഷിതമായി സൃഷ്ടിക്കാൻ പിന്നീട് server-side Admin function ബന്ധിപ്പിക്കണം.</p>
+</div>
+<h3>Members</h3><div class="table-wrap"><table><thead><tr><th>UID</th><th>Name</th><th>Group</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead><tbody id="membersBody"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+</div>
+<div id="memberArea" class="panel hidden">
+<h2>Member Dashboard</h2><p id="memberWelcome"></p>
+<h3>Financial Statement</h3><div class="table-wrap"><table><thead><tr><th>Fund</th><th>Opening</th><th>Current Due</th><th>Total</th></tr></thead><tbody id="statementBody"></tbody></table></div>
+<p class="muted">കണക്കുകൾ billing periods, dues, opening balance എന്നിവ ചേർത്താണ് ലഭിക്കുന്നത്. Payment confirmation സംവിധാനം സുരക്ഷിത server-side verification ചേർത്തശേഷം സജീവമാക്കും.</p>
+</div>
+<div class="panel">
+<h2>സുരക്ഷാ കുറിപ്പ്</h2><p class="muted">ഈ പതിപ്പ് അടിസ്ഥാന login, member listing, member record, statement വായന എന്നിവയ്ക്കുള്ള frontend foundation ആണ്. UPI auto-verification, payment allocation, PDF receipts, WhatsApp automation എന്നിവ live ആക്കുന്നതിന് മുമ്പ് database RPC/Edge Functions, gateway/webhook, പരിശോധന എന്നിവ നിർബന്ധമാണ്. Secret/service_role key ഈ HTML-ൽ ഒരിക്കലും ഇടരുത്.</p>
+</div>
+</section>
+</main>
+<footer>QIS Management · Mobile-first web application</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+let sb=null, session=null, profile=null, member=null;
+const say=(s,ok=false)=>{$('message').textContent=s;$('message').className=ok?'good':'bad'};
+const show=id=>$(id).classList.remove('hidden'), hide=id=>$(id).classList.add('hidden');
+function connect(url,key){sb=window.supabase.createClient(url,key);localStorage.setItem('qis_url',url);localStorage.setItem('qis_key',key);}
+async function init(){
+ const u=localStorage.getItem('qis_url'),k=localStorage.getItem('qis_key');
+ if(!u||!k){show('setup');return}
+ connect(u,k);
+ const {data:{session:s}}=await sb.auth.getSession();session=s;
+ if(session) await loadApp(); else show('login');
+}
+$('saveConfig').onclick=()=>{const u=$('projectUrl').value.trim(),k=$('publishableKey').value.trim();if(!u.startsWith('https://')||!u.endsWith('.supabase.co')||!k.startsWith('sb_publishable_'))return say('Project URL അല്ലെങ്കിൽ Publishable Key ശരിയല്ല.');connect(u,k);hide('setup');show('login');say('Supabase configuration saved.',true)};
+$('loginBtn').onclick=async()=>{say('Logging in…',true);const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return say(error.message);session=data.session;await loadApp()};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();session=null;profile=null;member=null;hide('app');hide('logoutBtn');show('login');say('Logged out.',true)};
+async function loadApp(){
+ hide('login');hide('setup');show('app');show('logoutBtn');
+ const {data:p,error}=await sb.from('profiles').select('role').eq('user_id',session.user.id).maybeSingle();
+ if(error)return say('Profile error: '+error.message);
+ profile=p;if(!p)return say('ഈ user-ന് profiles table-ൽ role ചേർത്തിട്ടില്ല.');
+ $('roleText').textContent=p.role;
+ if(p.role==='admin'){show('adminArea');hide('memberArea');await getMembers()}
+ else {hide('adminArea');show('memberArea');await loadMember()}
+}
+async function getMembers(){
+ const {data,error}=await sb.from('members').select('uid,full_name,group_code,phone,joined_on,is_active').order('uid');
+ if(error){say('Members load error: '+error.message);return}
+ $('membersBody').innerHTML=data.length?data.map(m=>`<tr><td>${esc(m.uid)}</td><td>${esc(m.full_name)}</td><td>${esc(m.group_code)}</td><td>${esc(m.phone||'')}</td><td>${esc(m.joined_on||'')}</td><td>${m.is_active?'Active':'Inactive'}</td></tr>`).join(''):'<tr><td colspan="6">No members found</td></tr>';
+ say(`${data.length} members loaded.`,true);
+}
+$('refreshMembers').onclick=getMembers;
+$('showAddMember').onclick=()=>show('memberForm');$('cancelMember').onclick=()=>hide('memberForm');
+$('createMember').onclick=async()=>{
+ const uid=$('mUid').value.trim().toUpperCase(),name=$('mName').value.trim(),group=$('mGroup').value,phone=$('mPhone').value.trim(),joined=$('mJoin').value,rate=Number($('mRate').value);
+ if(!uid||!name||!joined||!Number.isFinite(rate)||rate<0)return say('UID, Name, Joining Date, Monthly Amount എന്നിവ ശരിയായി നൽകുക.');
+ const {data,error}=await sb.from('members').insert({uid,full_name:name,group_code:group,phone,joined_on:joined,is_active:true}).select('id').single();
+ if(error)return say('Member save failed: '+error.message);
+ const {error:re}=await sb.from('monthly_rate_history').insert({member_id:data.id,monthly_amount:rate,effective_from:joined});
+ if(re){say('Member saved; monthly rate insert failed: '+re.message);return}
+ hide('memberForm');say('Member record and initial monthly rate saved.',true);await getMembers();
+};
+async function loadMember(){
+ const {data:m,error}=await sb.from('members').select('id,uid,full_name').eq('user_id',session.user.id).maybeSingle();
+ if(error||!m){say('Member profile not found. Admin must link this Auth user to a member record.');return}
+ member=m;$('uidText').textContent=m.uid;$('memberWelcome').textContent='സ്വാഗതം, '+m.full_name+' ('+m.uid+')';
+ const {data:funds, error:fe}=await sb.from('funds').select('id,fund_name,fund_code').eq('is_active',true);
+ if(fe)return say(fe.message);
+ const rows=[];
+ for(const f of funds){
+  const {data:ob}=await sb.from('member_opening_balances').select('opening_amount').eq('member_id',m.id).eq('fund_id',f.id);
+  const {data:du}=await sb.from('member_dues').select('amount_due').eq('member_id',m.id).eq('fund_id',f.id);
+  const opening=(ob||[]).reduce((a,x)=>a+Number(x.opening_amount||0),0),due=(du||[]).reduce((a,x)=>a+Number(x.amount_due||0),0);
+  rows.push(`<tr><td>${esc(f.fund_name)}</td><td>₹${opening.toFixed(2)}</td><td>₹${due.toFixed(2)}</td><td>₹${(opening+due).toFixed(2)}</td></tr>`);
+ }
+ $('statementBody').innerHTML=rows.join('')||'<tr><td colspan="4">No fund data</td></tr>';
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+init().catch(e=>say(e.message));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
