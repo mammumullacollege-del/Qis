@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-cream text-charcoal; }
+  /* Prevent iOS zoom on input focus */
+  input, select, textarea { font-size: 16px !important; }
+}
+
+@layer components {
+  /* Islamic geometric pattern overlay */
+  .bg-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.5' opacity='0.15'%3E%3Cpath d='M30 0 L60 30 L30 60 L0 30 Z'/%3E%3Cpath d='M30 15 L45 30 L30 45 L15 30 Z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .card {
+    @apply bg-white rounded-2xl shadow-card p-5;
+  }
+
+  .btn-primary {
+    @apply w-full min-h-[52px] rounded-xl font-semibold text-white
+           bg-gradient-to-br from-green-600 to-green-800
+           active:scale-[0.98] transition-transform
+           shadow-lg shadow-green-600/20;
+  }
+
+  .btn-gold {
+    @apply w-full min-h-[52px] rounded-xl font-semibold text-charcoal
+           bg-gradient-to-r from-gold-500 to-gold-400
+           active:scale-[0.98] transition-transform
+           shadow-gold;
+  }
+
+  .input-field {
+    @apply w-full min-h-[52px] px-4 rounded-xl
+           border-2 border-green-100
+           bg-white text-charcoal
+           focus:border-gold-500 focus:outline-none
+           transition-colors;
+  }
+
+  .gold-divider {
+    @apply h-px bg-gradient-to-r from-transparent via-gold-500 to-transparent;
+  }
+}
