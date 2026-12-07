@@ -63,14 +63,7 @@ export default function Login() {
                 <input
                   type="text"
                   value={code}
-                  onChange={(e) => {
-  const val = e.target.value;
-    if (val.includes('@')) {
-    setCode(val);
-  } else {
-    setCode(val.toUpperCase());
-  }
-}}
+                  onChange={(e) => setEmail(e.target.value)} 
                   placeholder="A101"
                   required
                   className="input-field pl-12 font-mono tracking-wider"
