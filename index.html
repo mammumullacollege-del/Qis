@@ -53,9 +53,10 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 <div id="memberForm" class="hidden">
 <h3>പുതിയ അംഗം</h3>
 <div class="grid">
-<div><label>UID (ഉദാ: A001)</label><input id="mUid"></div>
+<div><label>UID (ഉദാ: A101)</label><input id="mUid"></div>
 <div><label>Group</label><select id="mGroup"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
 <div><label>Full Name</label><input id="mName"></div>
+<div><label>House Name</label><input id="mHName"></div>
 <div><label>Phone</label><input id="mPhone"></div>
 <div><label>Joining Date</label><input id="mJoin" type="date"></div>
 <div><label>Monthly Amount (₹)</label><input id="mRate" type="number" min="0" step="0.01"></div>
@@ -111,7 +112,7 @@ async function getMembers(){
 $('refreshMembers').onclick=getMembers;
 $('showAddMember').onclick=()=>show('memberForm');$('cancelMember').onclick=()=>hide('memberForm');
 $('createMember').onclick=async()=>{
- const uid=$('mUid').value.trim().toUpperCase(),name=$('mName').value.trim(),group=$('mGroup').value,phone=$('mPhone').value.trim(),joined=$('mJoin').value,rate=Number($('mRate').value);
+ const uid=$('mUid').value.trim().toUpperCase(),name=$('mName').value.trim(),house=$('mHName').value.trim(),group=$('mGroup').value,phone=$('mPhone').value.trim(),joined=$('mJoin').value,rate=Number($('mRate').value);
  if(!uid||!name||!joined||!Number.isFinite(rate)||rate<0)return say('UID, Name, Joining Date, Monthly Amount എന്നിവ ശരിയായി നൽകുക.');
  const {data,error}=await sb.from('members').insert({uid,full_name:name,group_code:group,phone,joined_on:joined,is_active:true}).select('id').single();
  if(error)return say('Member save failed: '+error.message);
