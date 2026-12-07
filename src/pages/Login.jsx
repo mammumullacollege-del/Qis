@@ -59,17 +59,17 @@ export default function Login() {
                 User ID
               </label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-green-600" />
-                <input
-                  type="text"
-                  value={code}
-                  onChange={(e) => setEmail(e.target.value)} 
-                  placeholder="A101"
-                  required
-                  className="input-field pl-12 font-mono tracking-wider"
-                  autoComplete="username"
-                />
-              </div>
+  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-green-600" />
+  <input
+    type="text"
+    value={code}
+    onChange={(e) => setCode(e.target.value.toUpperCase())}
+    placeholder="A101"
+    required
+    className="input-field pl-12 font-mono tracking-wider"
+    autoComplete="username"
+  />
+</div>
             </div>
 
             <div>
