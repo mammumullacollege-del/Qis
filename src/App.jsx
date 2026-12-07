@@ -1,4 +1,4 @@
-import { HashRouter as BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter as BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'; 
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import Login from './pages/Login';
@@ -16,9 +16,14 @@ export default function App() {
   }, []);
 
   if (session === undefined) {
-    return <SplashScreen />;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <p className="text-green-800 font-bold">ലോഡ് ചെയ്യുന്നു...</p>
+      </div>
+    );
   }
 
+  // അഡ്മിൻ ആണോ എന്ന് പരിശോധിക്കുന്നു
   const isAdmin = session?.user?.app_metadata?.role === 'admin';
 
   return (
@@ -26,33 +31,28 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/admin/login" element={<AdminLogin />} />
+        
         <Route
           path="/"
           element={
             session
-              ? isAdmin ? <Navigate to="/admin" /> : <MemberDashboard />
-              : <Navigate to="/login" />
+              ? isAdmin 
+                ? <Navigate to="/admin" /> // അഡ്മിൻ ആണെങ്കിൽ
+                : <MemberDashboard />      // അല്ലെങ്കിൽ മെമ്പർ
+              : <Navigate to="/login" />   // ലോഗിൻ ചെയ്തിട്ടില്ലെങ്കിൽ
           }
         />
+        
         <Route
           path="/admin"
-          element={session && isAdmin ? <AdminDashboard /> : <Navigate to="/admin/login" />}
+          element={
+            session && isAdmin 
+              ? <AdminDashboard /> 
+              : <Navigate to="/admin/login" />
+          }
         />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>
-  );
-}
-
-function SplashScreen() {
-  return (
-    <div className="fixed inset-0 bg-gradient-to-br from-green-800 to-green-600 
-                    bg-pattern flex items-center justify-center">
-      <div className="text-center">
-        <div className="w-20 h-20 mx-auto rounded-full border-4 border-gold-500 
-                        border-t-transparent animate-spin" />
-        <p className="mt-6 text-gold-400 font-display text-2xl">ഖുവ്വത്തുൽ ഇസ്‌ലാം</p>
-      </div>
-    </div>
   );
 }
