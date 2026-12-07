@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, codeToEmail } from '../lib/supabase';
 import { User, Lock, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function Login() {
   const [code, setCode] = useState('');
@@ -116,8 +117,19 @@ export default function Login() {
             </p>
           </div>
 
-          <p className="mt-6 text-center text-xs text-charcoal/40">
-            © 2026 ഖുവ്വത്തുൽ ഇസ്‌ലാം സംഘം
+                    {/* Admin Login Link */}
+          <div className="mt-8 text-center">
+            <Link 
+              to="/admin/login" 
+              className="inline-flex items-center gap-1 text-xs text-charcoal/40 hover:text-green-600 transition-colors font-medium"
+            >
+              <span className="w-1 h-1 rounded-full bg-charcoal/30" />
+              Admin
+            </Link>
+          </div>
+
+          <p className="mt-4 text-center text-xs text-charcoal/40">
+            © 2026 ഖുവ്വത്തുൽ ഇസ്ലാം സംഘം
           </p>
         </div>
       </div>
