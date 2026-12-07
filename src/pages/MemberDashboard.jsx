@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   Home, UtensilsCrossed, Moon, LogOut, Wallet,
-  ChevronRight, Loader2, IndianRupee, CheckCircle2, Plus
+  ChevronRight, Loader2, IndianRupee, CheckCircle2
 } from 'lucide-react';
 
 const TABS = [
@@ -21,18 +21,40 @@ export default function MemberDashboard() {
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      const { data: m } = await supabase
-        .from('members').select('*').eq('auth_uid', user.id).single();
-      const { data: c } = await supabase
-        .from('collections').select('*').eq('member_id', m.id)
-        .order('period', { ascending: false });
-      const { data: s } = await supabase
-        .from('settings').select('value').eq('key', 'upi_id').single();
-      setMember(m);
-      setCollections(c || []);
-      setUpiId(s?.value || '');
-      setLoading(false);
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        // യൂസർ ലോഗിൻ ചെയ്തിട്ടില്ലെങ്കിൽ ഒന്നും ചെയ്യേണ്ട
+        if (!user) {
+          setLoading(false);
+          return;
+        }
+
+        const { data: m, error: memberError } = await supabase
+          .from('members').select('*').eq('auth_uid', user.id).single();
+        
+        // മെമ്പർ വിവരങ്ങൾ ലഭിച്ചില്ലെങ്കിൽ (അല്ലെങ്കിൽ RLS തടഞ്ഞാൽ) ക്രാഷ് ആകാതിരിക്കാൻ
+        if (memberError || !m) {
+          console.error("Member data error:", memberError);
+          setLoading(false);
+          return;
+        }
+
+        const { data: c } = await supabase
+          .from('collections').select('*').eq('member_id', m.id)
+          .order('period', { ascending: false });
+          
+        const { data: s } = await supabase
+          .from('settings').select('value').eq('key', 'upi_id').single();
+
+        setMember(m);
+        setCollections(c || []);
+        setUpiId(s?.value || '');
+      } catch (err) {
+        console.error("Dashboard error:", err);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, []);
 
@@ -77,6 +99,18 @@ export default function MemberDashboard() {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center bg-cream">
         <Loader2 className="w-8 h-8 text-green-600 animate-spin" />
+      </div>
+    );
+  }
+
+  // മെമ്പർ വിവരങ്ങൾ ലഭിച്ചില്ലെങ്കിൽ കാണിക്കേണ്ട സ്ക്രീൻ
+  if (!member) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-cream p-5 text-center">
+        <p className="text-red-500 mb-4">മെമ്പർ വിവരങ്ങൾ കണ്ടെത്താൻ സാധിച്ചില്ല.</p>
+        <button onClick={() => supabase.auth.signOut()} className="btn-primary w-auto px-6">
+          ലോഗിൻ പേജിലേക്ക് പോകുക
+        </button>
       </div>
     );
   }
