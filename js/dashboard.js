@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 let currentMember = null
 let currentPayments = []
 let rates = { varisankhya: 0, ramadan: 200, food: 500 }
-const ADMIN_WA = '919876543210'  // ← അഡ്മിൻ നമ്പർ
+const ADMIN_WA = '919048020243'  // ← അഡ്മിൻ നമ്പർ
 const UPI_ID = 'yourupi@okaxis'  // ← നിങ്ങളുടെ UPI ID
 
 async function init() {
