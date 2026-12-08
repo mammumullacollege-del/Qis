@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { 
   Users, IndianRupee, CheckCircle, Search, 
-  LogOut, Plus, Edit, Loader2, ArrowLeft 
+  LogOut, Plus, Edit, Loader2 
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -36,10 +36,8 @@ export default function AdminDashboard() {
   const confirmPayment = async (payment) => {
     if (!window.confirm('ഈ പേയ്‌മെന്റ് കൺഫേം ചെയ്യണോ?')) return;
 
-    // 1. Update payment status to confirmed
     await supabase.from('payments').update({ status: 'confirmed' }).eq('id', payment.id);
 
-    // 2. Update the collection amount_paid
     const { data: coll } = await supabase.from('collections')
       .select('amount_paid').eq('id', payment.collection_id).single();
     
@@ -49,7 +47,7 @@ export default function AdminDashboard() {
     }
 
     alert('പേയ്‌മെന്റ് കൺഫേം ചെയ്തു ✅');
-    fetchData(); // Reload
+    fetchData();
   };
 
   if (loading) {
@@ -130,9 +128,9 @@ export default function AdminDashboard() {
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold text-charcoal">മെമ്പേഴ്സ് ലിസ്റ്റ്</h2>
             <button 
-  onClick={() => navigate('/admin/member/new')}
-  className="bg-green-600 text-white p-2 rounded-lg shadow-md active:scale-95 flex items-center gap-1 text-sm"
->
+              onClick={() => navigate('/admin/member/new')}
+              className="bg-green-600 text-white p-2 rounded-lg shadow-md active:scale-95 flex items-center gap-1 text-sm"
+            >
               <Plus className="w-4 h-4" /> പുതിയത്
             </button>
           </div>
@@ -159,9 +157,9 @@ export default function AdminDashboard() {
                   <p className="text-xs text-charcoal/60 font-mono mt-0.5">{m.code} • {m.house_name || '-'}</p>
                 </div>
                 <button 
-  onClick={() => navigate(`/admin/member/${m.id}`)}
-  className="p-2 text-charcoal/40 hover:text-green-600 hover:bg-green-50 rounded-full"
->
+                  onClick={() => navigate(`/admin/member/${m.id}`)}
+                  className="p-2 text-charcoal/40 hover:text-green-600 hover:bg-green-50 rounded-full"
+                >
                   <Edit className="w-5 h-5" />
                 </button>
               </div>
