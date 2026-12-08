@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ഡാഷ്ബോർഡ് | ഫിനാൻഷ്യൽ മാനേജർ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-body">
+
+  <div class="top-bar">
+    <div>
+      <h2>എന്റെ അക്കൗണ്ട്</h2>
+      <span class="user-badge" id="memberName">ലോഡിംഗ്...</span>
+    </div>
+    <button class="btn btn-sm btn-outline" id="logoutBtn">ലോഗൗട്ട്</button>
+  </div>
+
+  <div class="dashboard-container">
+
+    <div class="bento-grid">
+      <div class="bento-card bento-hero">
+        <span class="hero-label">ആകെ അടയ്ക്കേണ്ട തുക</span>
+        <span class="hero-amount" id="totalDue">₹0</span>
+        <span class="hero-sub">എല്ലാ ഫണ്ടുകളും ഉൾപ്പെടെ</span>
+      </div>
+
+      <div class="bento-card">
+        <div class="fund-row">
+          <div class="fund-info">
+            <div class="fund-icon varisankhya">📚</div>
+            <div>
+              <div class="fund-label">വരിസംഖ്യ</div>
+              <div class="fund-sublabel" id="varisankhyaRate">₹0 / മാസം</div>
+            </div>
+          </div>
+          <div class="fund-amount" id="varisankhyaDue">₹0</div>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div class="fund-row">
+          <div class="fund-info">
+            <div class="fund-icon ramadan">🌙</div>
+            <div>
+              <div class="fund-label">റമദാൻ കളക്ഷൻ</div>
+              <div class="fund-sublabel">ഫിക്സഡ് ₹200</div>
+            </div>
+          </div>
+          <div class="fund-amount" id="ramadanDue">₹200</div>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div class="fund-row">
+          <div class="fund-info">
+            <div class="fund-icon food">🍽️</div>
+            <div>
+              <div class="fund-label">ഫുഡ് എക്സ്പെൻസ്</div>
+              <div class="fund-sublabel">6 മാസത്തിൽ ഒരിക്കൽ</div>
+            </div>
+          </div>
+          <div class="fund-amount" id="foodDue">₹500</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card">
+      <h3 style="font-size:1rem;margin-bottom:12px;">ഫണ്ട് വിശദാംശം</h3>
+      <div id="fundTableContainer"></div>
+    </div>
+
+    <div class="bento-card qr-section">
+      <h3 style="font-size:1rem;">UPI വഴി അടയ്ക്കുക</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px;">
+        Google Pay, PhonePe, Paytm സ്കാൻ ചെയ്യുക
+      </p>
+      <div class="qr-container" id="qrContainer"></div>
+      <p style="font-size:.75rem;color:var(--text-muted);">
+        അടച്ചതിന് ശേഷം സ്ക്രീൻഷോട്ട് അഡ്മിന് WhatsApp-ൽ അയയ്ക്കുക
+      </p>
+      <a id="whatsappAdminLink" href="#" target="_blank" class="btn btn-success btn-sm mt-2">
+        WhatsApp-ൽ അയയ്ക്കുക
+      </a>
+    </div>
+
+    <div class="bento-card">
+      <h3 style="font-size:1rem;margin-bottom:12px;">പേയ്മെന്റ് സബ്മിറ്റ്</h3>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px;">
+        QR സ്കാൻ ചെയ്ത് അടച്ചതിന് ശേഷം വിവരം നൽകുക. അഡ്മിൻ കൺഫേം ചെയ്യും.
+      </p>
+      <form id="submitPaymentForm">
+        <div class="input-group">
+          <label>ഏത് ഫണ്ട്?</label>
+          <select id="payFundType" required>
+            <option value="varisankhya">വരിസംഖ്യ</option>
+            <option value="ramadan">റമദാൻ കളക്ഷൻ</option>
+            <option value="food">ഫുഡ് എക്സ്പെൻസ്</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>പിരീഡ് (മാസം)</label>
+          <input type="month" id="payPeriod" required>
+        </div>
+        <div class="input-group">
+          <label>അടച്ച തുക (₹)</label>
+          <input type="number" id="payAmount" required min="1">
+        </div>
+        <div class="input-group">
+          <label>UPI ട്രാൻസാക്ഷൻ ID</label>
+          <input type="text" id="payTxnRef" placeholder="ഉദാ: 4210xxxxxx" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">സബ്മിറ്റ് ചെയ്യുക</button>
+        <p id="submitStatus" style="font-size:.8rem;margin-top:8px;"></p>
+      </form>
+    </div>
+
+    <div class="bento-card">
+      <h3 style="font-size:1rem;margin-bottom:8px;">അടുത്ത മാസത്തേക്ക് മുൻകൂട്ടി അടയ്ക്കുക</h3>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px;">
+        ഇപ്പോൾ തന്നെ അടുത്ത മാസത്തെ തുക അടയ്ക്കാം.
+      </p>
+      <button class="btn btn-outline btn-sm" id="advancePayBtn">മുൻകൂട്ടി അടയ്ക്കുക</button>
+    </div>
+
+    <div class="bento-card text-center">
+      <h3 style="font-size:1rem;">ബില്ല് ചെക്ക്</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);">ബാലൻസ് സംബന്ധിച്ച് സംശയമുണ്ടോ?</p>
+      <a id="checkBalanceWA" href="#" target="_blank" class="btn btn-success btn-sm mt-2">
+        WhatsApp-ൽ ചോദിക്കുക
+      </a>
+    </div>
+
+    <div class="bento-card text-center">
+      <h3 style="font-size:1rem;">റസീപ്റ്റ്</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);">പേയ്‌മെന്റ് കൺഫേം ആയാൽ PDF ഡൗൺലോഡ് ചെയ്യാം</p>
+      <button class="btn btn-outline btn-sm mt-2" id="downloadReceiptBtn">റസീപ്റ്റ് ഡൗൺലോഡ്</button>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item active">
+      <span class="nav-icon">🏠</span> ഹോം
+    </a>
+    <a href="#payments" class="nav-item">
+      <span class="nav-icon">💳</span> പേയ്‌മെന്റ്
+    </a>
+    <a href="#receipt" class="nav-item">
+      <span class="nav-icon">📄</span> റസീപ്റ്റ്
+    </a>
+    <a href="#" class="nav-item" id="mobileLogout">
+      <span class="nav-icon">🚪</span> ലോഗൗട്ട്
+    </a>
+  </nav>
+
+  <div class="total-bar">
+    <div>
+      <div class="total-label">ആകെ അടയ്ക്കാനുള്ളത്</div>
+      <div class="total-amount" id="totalBottom">₹0</div>
+    </div>
+    <button class="btn btn-primary" id="payAllBtn">എല്ലാം അടയ്ക്കുക</button>
+  </div>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
