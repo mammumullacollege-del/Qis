@@ -129,7 +129,10 @@ export default function AdminDashboard() {
         <div>
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold text-charcoal">മെമ്പേഴ്സ് ലിസ്റ്റ്</h2>
-            <button className="bg-green-600 text-white p-2 rounded-lg shadow-md active:scale-95 flex items-center gap-1 text-sm">
+            <button 
+  onClick={() => navigate('/admin/member/new')}
+  className="bg-green-600 text-white p-2 rounded-lg shadow-md active:scale-95 flex items-center gap-1 text-sm"
+>
               <Plus className="w-4 h-4" /> പുതിയത്
             </button>
           </div>
@@ -155,7 +158,10 @@ export default function AdminDashboard() {
                   <p className="font-bold text-charcoal text-sm">{m.name}</p>
                   <p className="text-xs text-charcoal/60 font-mono mt-0.5">{m.code} • {m.house_name || '-'}</p>
                 </div>
-                <button className="p-2 text-charcoal/40 hover:text-green-600 hover:bg-green-50 rounded-full">
+                <button 
+  onClick={() => navigate(`/admin/member/${m.id}`)}
+  className="p-2 text-charcoal/40 hover:text-green-600 hover:bg-green-50 rounded-full"
+>
                   <Edit className="w-5 h-5" />
                 </button>
               </div>
