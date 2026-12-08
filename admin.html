@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>അഡ്മിൻ | ഫിനാൻഷ്യൽ മാനേജർ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-body">
+
+  <div class="top-bar">
+    <div>
+      <h2>അഡ്മിൻ പാനൽ</h2>
+      <span class="user-badge">എല്ലാ മെമ്പർമാരും</span>
+    </div>
+    <button class="btn btn-sm btn-outline" id="adminLogout">ലോഗൗട്ട്</button>
+  </div>
+
+  <div class="dashboard-container">
+
+    <div class="bento-grid">
+      <div class="bento-card bento-hero">
+        <span class="hero-label">ആകെ മെമ്പർമാർ</span>
+        <span class="hero-amount" id="totalMembers">0</span>
+      </div>
+      <div class="bento-card">
+        <div class="fund-row">
+          <div><span class="fund-label">ആകെ കളക്ഷൻ</span></div>
+          <div class="fund-amount" id="totalCollection">₹0</div>
+        </div>
+      </div>
+      <div class="bento-card">
+        <div class="fund-row">
+          <div><span class="fund-label">ബാലൻസ് ഉള്ളവർ</span></div>
+          <div class="fund-amount" id="membersWithBalance">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:1rem;">മെമ്പർമാർ</h3>
+        <button class="btn btn-sm btn-primary" id="addMemberBtn">+ പുതിയ മെമ്പർ</button>
+      </div>
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead><tr>
+            <th>UID</th><th>പേര്</th><th>വീട്</th><th>ഗ്രൂപ്പ്</th>
+            <th>മൊബൈൽ</th><th>വരിസംഖ്യ</th><th>ബാലൻസ്</th><th>ആക്ഷൻ</th>
+          </tr></thead>
+          <tbody id="membersBody">
+            <tr><td colspan="8" class="text-center">ലോഡിംഗ്...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bento-card">
+      <h3 style="font-size:1rem;margin-bottom:8px;">പേയ്മെന്റ് കൺഫേം ചെയ്യുക</h3>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px;">
+        മെമ്പർമാർ സബ്മിറ്റ് ചെയ്ത പേയ്മെന്റുകൾ
+      </p>
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead><tr>
+            <th>മെമ്പർ</th><th>ഫണ്ട്</th><th>പിരീഡ്</th>
+            <th>തുക</th><th>Txn ID</th><th>ആക്ഷൻ</th>
+          </tr></thead>
+          <tbody id="pendingPaymentsBody">
+            <tr><td colspan="6" class="text-center">ലോഡിംഗ്...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bento-card">
+      <h3 style="font-size:1rem;margin-bottom:8px;">WhatsApp റിമൈൻഡർ</h3>
+      <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px;">
+        ബാലൻസ് ഉള്ളവർക്ക് മാത്രം. ഗ്രൂപ്പ് A → 1-ാം ദിവസം ... H → 8-ാം ദിവസം.
+      </p>
+      <button class="btn btn-success" id="sendRemindersBtn">ഇന്നത്തെ റിമൈൻഡർ അയയ്ക്കുക</button>
+      <p id="reminderStatus" style="font-size:.8rem;margin-top:8px;"></p>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
