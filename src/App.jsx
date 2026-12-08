@@ -1,10 +1,11 @@
-import { HashRouter as BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'; 
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import Login from './pages/Login';
 import MemberDashboard from './pages/MemberDashboard';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminMemberForm from './pages/AdminMemberForm'; // പുതിയ ഇമ്പോർട്ട്
 
 export default function App() {
   const [session, setSession] = useState(undefined);
@@ -16,14 +17,9 @@ export default function App() {
   }, []);
 
   if (session === undefined) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-cream">
-        <p className="text-green-800 font-bold">ലോഡ് ചെയ്യുന്നു...</p>
-      </div>
-    );
+    return <SplashScreen />;
   }
 
-  // അഡ്മിൻ ആണോ എന്ന് പരിശോധിക്കുന്നു
   const isAdmin = session?.user?.app_metadata?.role === 'admin';
 
   return (
@@ -36,34 +32,41 @@ export default function App() {
           path="/"
           element={
             session
-              ? isAdmin 
-                ? <Navigate to="/admin" /> // അഡ്മിൻ ആണെങ്കിൽ
-                : <MemberDashboard />      // അല്ലെങ്കിൽ മെമ്പർ
-              : <Navigate to="/login" />   // ലോഗിൻ ചെയ്തിട്ടില്ലെങ്കിൽ
+              ? isAdmin ? <Navigate to="/admin" /> : <MemberDashboard />
+              : <Navigate to="/login" />
           }
         />
         
         <Route
           path="/admin"
-          element={
-            session && isAdmin 
-              ? <AdminDashboard /> 
-              : <Navigate to="/admin/login" />
-          }
+          element={session && isAdmin ? <AdminDashboard /> : <Navigate to="/admin/login" />}
         />
-        <Route path="*" element={<Navigate to="/" />} />
-        import AdminMemberForm from './pages/AdminMemberForm'; // മുകളിൽ ഇമ്പോർട്ട് ചെയ്യുക
 
-// Routes-നുള്ളിൽ ഇത് ചേർക്കുക:
-<Route
-  path="/admin/member/new"
-  element={session && isAdmin ? <AdminMemberForm /> : <Navigate to="/admin/login" />}
-/>
-<Route
-  path="/admin/member/:id"
-  element={session && isAdmin ? <AdminMemberForm /> : <Navigate to="/admin/login" />}
-/>
+        {/* പുതിയ മെമ്പർ ഫോമിന്റെ റൂട്ടുകൾ */}
+        <Route
+          path="/admin/member/new"
+          element={session && isAdmin ? <AdminMemberForm /> : <Navigate to="/admin/login" />}
+        />
+        <Route
+          path="/admin/member/:id"
+          element={session && isAdmin ? <AdminMemberForm /> : <Navigate to="/admin/login" />}
+        />
+
+        <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>
+  );
+}
+
+function SplashScreen() {
+  return (
+    <div className="fixed inset-0 bg-gradient-to-br from-green-800 to-green-600 
+                    bg-pattern flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-20 h-20 mx-auto rounded-full border-4 border-gold-500 
+                        border-t-transparent animate-spin" />
+        <p className="mt-6 text-gold-400 font-display text-2xl">ഖുവ്വത്തുൽ ഇസ്ലാം</p>
+      </div>
+    </div>
   );
 }
