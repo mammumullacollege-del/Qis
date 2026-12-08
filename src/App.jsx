@@ -52,6 +52,17 @@ export default function App() {
           }
         />
         <Route path="*" element={<Navigate to="/" />} />
+        import AdminMemberForm from './pages/AdminMemberForm'; // മുകളിൽ ഇമ്പോർട്ട് ചെയ്യുക
+
+// Routes-നുള്ളിൽ ഇത് ചേർക്കുക:
+<Route
+  path="/admin/member/new"
+  element={session && isAdmin ? <AdminMemberForm /> : <Navigate to="/admin/login" />}
+/>
+<Route
+  path="/admin/member/:id"
+  element={session && isAdmin ? <AdminMemberForm /> : <Navigate to="/admin/login" />}
+/>
       </Routes>
     </BrowserRouter>
   );
